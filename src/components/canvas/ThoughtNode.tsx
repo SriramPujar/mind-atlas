@@ -12,7 +12,7 @@ interface ThoughtNodeData {
 }
 
 const ThoughtNode = memo(({ data, selected }: NodeProps) => {
-  const nodeData = data as ThoughtNodeData;
+  const nodeData = data as unknown as ThoughtNodeData;
   const { entity } = nodeData;
   const [hovered, setHovered] = useState(false);
   const openDetailPanel = useMindStore(s => s.openDetailPanel);

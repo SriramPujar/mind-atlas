@@ -39,7 +39,7 @@ export default function ThreadsView() {
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {threads.map(([rel, conns]) => {
-              const relCfg = RELATIONSHIP_CONFIG[rel as any];
+              const relCfg = RELATIONSHIP_CONFIG[rel as keyof typeof RELATIONSHIP_CONFIG];
               return (
                 <div key={rel} style={{ padding: '20px', borderRadius: 12, background: 'var(--bg-elevated)', border: `1px solid ${relCfg?.color ?? '#4361ee'}25` }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>

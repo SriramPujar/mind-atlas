@@ -50,7 +50,7 @@ export default function PatternsView() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
           <ChartCard title="THOUGHT TYPES" subtitle="Distribution of entity types">
             {Object.entries(typeCounts).sort((a, b) => b[1] - a[1]).map(([type, count]) => {
-              const cfg = NODE_TYPE_CONFIG[type as any];
+              const cfg = NODE_TYPE_CONFIG[type as keyof typeof NODE_TYPE_CONFIG];
               return <BarRow key={type} icon={cfg?.icon} label={cfg?.label ?? type} value={count} pct={Math.round(count / total * 100)} color={cfg?.color ?? '#4361ee'} />;
             })}
           </ChartCard>
@@ -62,13 +62,13 @@ export default function PatternsView() {
           </ChartCard>
           <ChartCard title="EMOTIONAL FIELD" subtitle="Emotional states in research">
             {Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]).map(([em, count]) => {
-              const cfg = EMOTION_CONFIG[em as any];
+              const cfg = EMOTION_CONFIG[em as keyof typeof EMOTION_CONFIG];
               return <BarRow key={em} icon={cfg?.emoji} label={em} value={count} pct={Math.round(count / total * 100)} color={cfg?.color ?? '#4361ee'} />;
             })}
           </ChartCard>
           <ChartCard title="RELATIONSHIPS" subtitle="How ideas connect">
             {Object.entries(relationshipCounts).sort((a, b) => b[1] - a[1]).map(([rel, count]) => {
-              const cfg = RELATIONSHIP_CONFIG[rel as any];
+              const cfg = RELATIONSHIP_CONFIG[rel as keyof typeof RELATIONSHIP_CONFIG];
               return <BarRow key={rel} label={rel.replace(/_/g, ' ')} value={count} pct={totalConns > 0 ? Math.round(count / totalConns * 100) : 0} color={cfg?.color ?? '#4361ee'} />;
             })}
           </ChartCard>

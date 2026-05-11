@@ -17,7 +17,7 @@ const ThoughtEdge = memo(({
   sourcePosition, targetPosition,
   data, selected,
 }: EdgeProps) => {
-  const edgeData = data as ThoughtEdgeData;
+  const edgeData = data as unknown as ThoughtEdgeData;
   const config = RELATIONSHIP_CONFIG[edgeData?.relationship ?? 'related_to'];
   const strength = edgeData?.strength ?? 1;
 
