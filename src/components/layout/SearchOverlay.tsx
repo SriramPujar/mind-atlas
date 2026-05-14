@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, Hash, Layers, Zap } from 'lucide-react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities } from '@/store/mindStore';
 import { NODE_TYPE_CONFIG, LAYER_COLORS } from '@/lib/constants';
 import { truncate } from '@/lib/utils';
 
@@ -9,7 +9,7 @@ export default function SearchOverlay() {
   const [query, setQuery] = useState('');
   const toggleSearch = useMindStore(s => s.toggleSearch);
   const openDetailPanel = useMindStore(s => s.openDetailPanel);
-  const entities = useMindStore(s => s.entities);
+  const entities = useActiveProjectEntities();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

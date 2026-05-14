@@ -1,30 +1,30 @@
-'use client';
+'use client'; // force refresh
 import React, { useState } from 'react';
 import {
   Network, Clock, BarChart2, BookOpen, HelpCircle,
   Layers, ChevronRight, Plus, Settings, Pin,
-  Zap, Eye, GitBranch
+  Zap, Eye, FolderOpen
 } from 'lucide-react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities, useActiveProjectLayers } from '@/store/mindStore';
 import type { AppView, SidebarSection } from '@/lib/types';
 import { NODE_TYPE_CONFIG, LAYER_COLORS } from '@/lib/constants';
 import { formatRelativeTime, truncate } from '@/lib/utils';
 
 const NAV_ITEMS: { view: AppView; icon: React.ElementType; label: string; shortcut: string }[] = [
-  { view: 'canvas',   icon: Network,   label: 'Mind Canvas',  shortcut: '1' },
-  { view: 'timeline', icon: Clock,     label: 'Timeline',     shortcut: '2' },
-  { view: 'patterns', icon: BarChart2, label: 'Patterns',     shortcut: '3' },
-  { view: 'journal',  icon: BookOpen,  label: 'Journal',      shortcut: '4' },
-  { view: 'threads',  icon: GitBranch, label: 'Threads',      shortcut: '5' },
-  { view: 'unknown',  icon: HelpCircle,label: 'Unknown Zone', shortcut: '6' },
+  { view: 'canvas',   icon: Network,    label: 'Mind Canvas',  shortcut: '1' },
+  { view: 'timeline', icon: Clock,      label: 'Timeline',     shortcut: '2' },
+  { view: 'patterns', icon: BarChart2,  label: 'Patterns',     shortcut: '3' },
+  { view: 'journal',  icon: BookOpen,   label: 'Journal',      shortcut: '4' },
+  { view: 'projects', icon: FolderOpen, label: 'Projects',     shortcut: '5' },
+  { view: 'unknown',  icon: HelpCircle, label: 'Unknown Zone', shortcut: '6' },
 ];
 
 export default function Sidebar() {
   const ui = useMindStore(s => s.ui);
   const setView = useMindStore(s => s.setView);
   const toggleSidebar = useMindStore(s => s.toggleSidebar);
-  const layers = useMindStore(s => s.layers);
-  const entities = useMindStore(s => s.entities);
+  const layers = useActiveProjectLayers();
+  const entities = useActiveProjectEntities();
   const openDetailPanel = useMindStore(s => s.openDetailPanel);
   const setActiveLayer = useMindStore(s => s.setActiveLayer);
 

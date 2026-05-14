@@ -5,6 +5,7 @@ import type {
   ThoughtEntity, ThoughtConnection, AppUIState, AppView,
   SidebarSection, MindLayer, ThoughtEntityType, RelationshipType,
   EmotionTag, QuickCapture, Experiment, MindLayerDef, GraphFilter,
+  Project, ResearchNote,
 } from '@/lib/types';
 import { createThoughtEntity, generateId, filterEntities } from '@/lib/utils';
 import { DEFAULT_LAYERS } from '@/lib/constants';
@@ -19,6 +20,8 @@ interface MindStore {
   captures: QuickCapture[];
   experiments: Experiment[];
   layers: MindLayerDef[];
+  projects: Project[];
+  activeProjectId: string | null;
 
   // UI State
   ui: AppUIState;
@@ -51,6 +54,17 @@ interface MindStore {
   addCustomLayer: (name: string, color: string) => void;
   deleteCustomLayer: (id: string) => void;
 
+  // ── Projects ─────────────────────────────────────────────────────
+  createProject: (partial: { title: string; description?: string; icon?: string; color?: string; tags?: string[] }) => Project;
+  updateProject: (id: string, partial: Partial<Project>) => void;
+  deleteProject: (id: string) => void;
+  pinProject: (id: string) => void;
+  setActiveProject: (id: string | null) => void;
+  addProjectNote: (projectId: string, content: string) => void;
+  deleteProjectNote: (projectId: string, noteId: string) => void;
+  linkEntityToProject: (projectId: string, entityId: string) => void;
+  unlinkEntityFromProject: (projectId: string, entityId: string) => void;
+
   // ── UI Actions ───────────────────────────────────────────────────────────
   setView: (view: AppView) => void;
   toggleSidebar: () => void;
@@ -75,7 +89,7 @@ interface MindStore {
 // ─── Default UI State ─────────────────────────────────────────────────────────
 
 const defaultUI: AppUIState = {
-  activeView: 'canvas',
+  activeView: 'projects',
   sidebarOpen: true,
   sidebarSection: 'layers',
   selectedNodeId: null,
@@ -99,16 +113,18 @@ const defaultUI: AppUIState = {
 export const useMindStore = create<MindStore>()(
   persist(
     (set, get) => ({
-      entities: SEED_ENTITIES,
-      connections: SEED_CONNECTIONS,
+      entities: [],
+      connections: [],
       captures: [],
       experiments: [],
       layers: DEFAULT_LAYERS,
+      projects: [],
+      activeProjectId: null,
       ui: defaultUI,
 
       // ── Entity CRUD ────────────────────────────────────────────────────
       addEntity: (partial) => {
-        const entity = createThoughtEntity(partial);
+        const entity = { ...createThoughtEntity(partial), projectId: get().activeProjectId || undefined };
         set(s => ({ entities: [...s.entities, entity] }));
         return entity;
       },
@@ -178,6 +194,7 @@ export const useMindStore = create<MindStore>()(
         }
         const conn: ThoughtConnection = {
           id: generateId(),
+          projectId: get().activeProjectId || undefined,
           sourceId,
           targetId,
           relationship,
@@ -220,6 +237,7 @@ export const useMindStore = create<MindStore>()(
       addCapture: (content, type = 'observation') => {
         const capture: QuickCapture = {
           id: generateId(),
+          projectId: get().activeProjectId || undefined,
           content,
           type,
           layer: 'psychological',
@@ -253,7 +271,7 @@ export const useMindStore = create<MindStore>()(
       // ── Experiments ────────────────────────────────────────────────────
       addExperiment: (exp) => {
         set(s => ({
-          experiments: [...s.experiments, { ...exp, id: generateId(), observations: [] }],
+          experiments: [...s.experiments, { ...exp, id: generateId(), projectId: get().activeProjectId || undefined, observations: [] }],
         }));
       },
 
@@ -271,6 +289,7 @@ export const useMindStore = create<MindStore>()(
       addCustomLayer: (name, color) => {
         const layer: MindLayerDef = {
           id: name.toLowerCase().replace(/\s+/g, '_'),
+          projectId: get().activeProjectId || undefined,
           name,
           description: 'Custom research layer',
           color,
@@ -282,6 +301,94 @@ export const useMindStore = create<MindStore>()(
 
       deleteCustomLayer: (id) => {
         set(s => ({ layers: s.layers.filter(l => !l.isCustom || l.id !== id) }));
+      },
+
+      // ── Projects ────────────────────────────────────────────────
+      createProject: (partial) => {
+        const project: Project = {
+          id: generateId(),
+          title: partial.title,
+          description: partial.description ?? '',
+          icon: partial.icon ?? '◈',
+          color: partial.color ?? '#4361ee',
+          status: 'active',
+          tags: partial.tags ?? [],
+          notes: [],
+          entityIds: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          isPinned: false,
+        };
+        set(s => ({ projects: [project, ...s.projects] }));
+        return project;
+      },
+
+      updateProject: (id, partial) => {
+        set(s => ({
+          projects: s.projects.map(p =>
+            p.id === id ? { ...p, ...partial, updatedAt: new Date().toISOString() } : p
+          ),
+        }));
+      },
+
+      deleteProject: (id) => {
+        set(s => ({
+          projects: s.projects.filter(p => p.id !== id),
+          activeProjectId: s.activeProjectId === id ? null : s.activeProjectId,
+        }));
+      },
+
+      pinProject: (id) => {
+        set(s => ({
+          projects: s.projects.map(p => p.id === id ? { ...p, isPinned: !p.isPinned } : p),
+        }));
+      },
+
+      setActiveProject: (id) => set(s => ({ activeProjectId: id })),
+
+      addProjectNote: (projectId, content) => {
+        const note: ResearchNote = {
+          id: generateId(),
+          content,
+          timestamp: new Date().toISOString(),
+        };
+        set(s => ({
+          projects: s.projects.map(p =>
+            p.id === projectId
+              ? { ...p, notes: [note, ...p.notes], updatedAt: new Date().toISOString() }
+              : p
+          ),
+        }));
+      },
+
+      deleteProjectNote: (projectId, noteId) => {
+        set(s => ({
+          projects: s.projects.map(p =>
+            p.id === projectId
+              ? { ...p, notes: p.notes.filter(n => n.id !== noteId), updatedAt: new Date().toISOString() }
+              : p
+          ),
+        }));
+      },
+
+      linkEntityToProject: (projectId, entityId) => {
+        set(s => ({
+          projects: s.projects.map(p =>
+            p.id === projectId && !p.entityIds.includes(entityId)
+              ? { ...p, entityIds: [...p.entityIds, entityId], updatedAt: new Date().toISOString() }
+              : p
+          ),
+        }));
+      },
+
+      unlinkEntityFromProject: (projectId, entityId) => {
+        set(s => ({
+          projects: s.projects.map(p =>
+            p.id === projectId
+              ? { ...p, entityIds: p.entityIds.filter(id => id !== entityId), updatedAt: new Date().toISOString() }
+              : p
+          ),
+        }));
       },
 
       // ── UI Actions ────────────────────────────────────────────────────
@@ -320,9 +427,10 @@ export const useMindStore = create<MindStore>()(
         get().connections.filter(c => c.sourceId === id || c.targetId === id),
 
       getFilteredEntities: () => {
-        const { entities, ui } = get();
+        const { entities, ui, activeProjectId } = get();
+        const projectEntities = entities.filter(e => e.projectId === activeProjectId);
         const { graphFilter, activeLayer } = ui;
-        return filterEntities(entities, {
+        return filterEntities(projectEntities, {
           layers: activeLayer !== 'all' ? [activeLayer] : graphFilter.layers,
           types: graphFilter.types,
           query: graphFilter.searchQuery,
@@ -330,14 +438,18 @@ export const useMindStore = create<MindStore>()(
         });
       },
 
-      getUnknownEntities: () =>
-        get().entities.filter(e => e.type === 'question' || e.type === 'contradiction'),
+      getUnknownEntities: () => {
+        const activeProjectId = get().activeProjectId;
+        return get().entities.filter(e => e.projectId === activeProjectId && (e.type === 'question' || e.type === 'contradiction'));
+      },
 
-      getContradictions: () =>
-        get().connections.filter(c => c.relationship === 'contradiction_of' || c.relationship === 'opposes'),
+      getContradictions: () => {
+        const activeProjectId = get().activeProjectId;
+        return get().connections.filter(c => c.projectId === activeProjectId && (c.relationship === 'contradiction_of' || c.relationship === 'opposes'));
+      },
     }),
     {
-      name: 'mind-atlas-store',
+      name: 'mind-atlas-store-v2',
       storage: createJSONStorage(() =>
         typeof window !== 'undefined' ? localStorage : {
           getItem: () => null,
@@ -351,7 +463,46 @@ export const useMindStore = create<MindStore>()(
         captures: state.captures,
         experiments: state.experiments,
         layers: state.layers,
+        projects: state.projects,
+        activeProjectId: state.activeProjectId,
       }),
     }
   )
 );
+
+// ─── Active Project Helper Hooks ─────────────────────────────────────────────
+
+import { useMemo } from 'react';
+
+export const useActiveProjectEntities = () => {
+  const entities = useMindStore(s => s.entities);
+  const activeProjectId = useMindStore(s => s.activeProjectId);
+  return useMemo(() => entities.filter(e => e.projectId === activeProjectId), [entities, activeProjectId]);
+};
+
+export const useActiveProjectConnections = () => {
+  const connections = useMindStore(s => s.connections);
+  const activeProjectId = useMindStore(s => s.activeProjectId);
+  return useMemo(() => connections.filter(c => c.projectId === activeProjectId), [connections, activeProjectId]);
+};
+
+export const useActiveProjectCaptures = () => {
+  const captures = useMindStore(s => s.captures);
+  const activeProjectId = useMindStore(s => s.activeProjectId);
+  return useMemo(() => captures.filter(c => c.projectId === activeProjectId), [captures, activeProjectId]);
+};
+
+export const useActiveProjectExperiments = () => {
+  const experiments = useMindStore(s => s.experiments);
+  const activeProjectId = useMindStore(s => s.activeProjectId);
+  return useMemo(() => experiments.filter(e => e.projectId === activeProjectId), [experiments, activeProjectId]);
+};
+
+export const useActiveProjectLayers = () => {
+  const layers = useMindStore(s => s.layers);
+  const activeProjectId = useMindStore(s => s.activeProjectId);
+  return useMemo(() => {
+    const custom = layers.filter(l => l.isCustom && l.projectId === activeProjectId);
+    return [...DEFAULT_LAYERS, ...custom];
+  }, [layers, activeProjectId]);
+};

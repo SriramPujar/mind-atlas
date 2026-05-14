@@ -1,14 +1,14 @@
 'use client';
 import React, { useState } from 'react';
 import { Plus, BookOpen, Beaker, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectCaptures, useActiveProjectExperiments } from '@/store/mindStore';
 import { EMOTION_CONFIG, ALL_EMOTIONS } from '@/lib/constants';
 import { formatDate, formatRelativeTime } from '@/lib/utils';
 import type { ThoughtEntityType, EmotionTag } from '@/lib/types';
 
 export default function JournalView() {
-  const captures = useMindStore(s => s.captures);
-  const experiments = useMindStore(s => s.experiments);
+  const captures = useActiveProjectCaptures();
+  const experiments = useActiveProjectExperiments();
   const deleteCapture = useMindStore(s => s.deleteCapture);
   const promoteCapture = useMindStore(s => s.promoteCapture);
   const addExperiment = useMindStore(s => s.addExperiment);

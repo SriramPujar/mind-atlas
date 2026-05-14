@@ -45,6 +45,7 @@ export interface ThoughtVersion {
 
 export interface ThoughtEntity {
   id: string;
+  projectId?: string;
   title: string;
   content: string;
   type: ThoughtEntityType;
@@ -80,6 +81,7 @@ export type RelationshipType =
 
 export interface ThoughtConnection {
   id: string;
+  projectId?: string;
   sourceId: string;
   targetId: string;
   relationship: RelationshipType;
@@ -111,6 +113,7 @@ export interface GraphFilter {
 
 export interface MindLayerDef {
   id: MindLayer;
+  projectId?: string;
   name: string;
   description: string;
   color: string;
@@ -122,6 +125,7 @@ export interface MindLayerDef {
 
 export interface QuickCapture {
   id: string;
+  projectId?: string;
   content: string;
   type: ThoughtEntityType;
   layer: MindLayer;
@@ -131,6 +135,7 @@ export interface QuickCapture {
 
 export interface Experiment {
   id: string;
+  projectId?: string;
   title: string;
   description: string;
   startDate: string;
@@ -159,6 +164,32 @@ export interface PatternInsight {
   nodeIds: string[];
 }
 
+// ─── Research Projects ────────────────────────────────────────────────────────
+
+export type ProjectStatus = 'active' | 'archived' | 'completed';
+
+export interface ResearchNote {
+  id: string;
+  content: string;
+  timestamp: string;
+  author?: string;
+}
+
+export interface Project {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  status: ProjectStatus;
+  tags: string[];
+  notes: ResearchNote[];
+  entityIds: string[];   // thought entities belonging to this project
+  createdAt: string;
+  updatedAt: string;
+  isPinned: boolean;
+}
+
 // ─── UI State ─────────────────────────────────────────────────────────────────
 
 export type AppView =
@@ -168,7 +199,7 @@ export type AppView =
   | 'journal'
   | 'unknown'
   | 'layers'
-  | 'threads';
+  | 'projects';
 
 export type SidebarSection =
   | 'layers'
@@ -176,6 +207,7 @@ export type SidebarSection =
   | 'connections'
   | 'experiments'
   | 'captures'
+  | 'projects'
   | 'settings';
 
 export interface AppUIState {

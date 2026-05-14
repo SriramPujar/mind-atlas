@@ -1,12 +1,12 @@
 'use client';
 import React, { useMemo } from 'react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities, useActiveProjectConnections } from '@/store/mindStore';
 import { NODE_TYPE_CONFIG, LAYER_COLORS, EMOTION_CONFIG, RELATIONSHIP_CONFIG } from '@/lib/constants';
 import { computePatterns } from '@/lib/utils';
 
 export default function PatternsView() {
-  const entities = useMindStore(s => s.entities);
-  const connections = useMindStore(s => s.connections);
+  const entities = useActiveProjectEntities();
+  const connections = useActiveProjectConnections();
 
   const { typeCounts, layerCounts, emotionCounts, tagCounts } = useMemo(
     () => computePatterns(entities), [entities]

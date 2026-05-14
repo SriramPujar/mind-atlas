@@ -11,7 +11,7 @@ import ObserverMode from '@/components/observer/ObserverMode';
 import TimelineView from '@/components/views/TimelineView';
 import PatternsView from '@/components/views/PatternsView';
 import JournalView from '@/components/views/JournalView';
-import ThreadsView from '@/components/views/ThreadsView';
+import ProjectsView from '@/components/views/ProjectsView';
 import UnknownZoneView from '@/components/views/UnknownZoneView';
 import NewEntityModal from '@/components/modals/NewEntityModal';
 import ParticleBackground from '@/components/canvas/ParticleBackground';
@@ -85,7 +85,7 @@ export default function MindAtlasApp() {
         {ui.activeView === 'timeline' && <TimelineView />}
         {ui.activeView === 'patterns' && <PatternsView />}
         {ui.activeView === 'journal' && <JournalView />}
-        {ui.activeView === 'threads' && <ThreadsView />}
+        {ui.activeView === 'projects' && <ProjectsView />}
         {ui.activeView === 'unknown' && <UnknownZoneView />}
       </main>
 

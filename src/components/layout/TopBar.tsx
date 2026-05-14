@@ -4,7 +4,7 @@ import {
   Search, Plus, Eye, Zap, Moon, Sun, Layout,
   Filter, Menu, ChevronDown
 } from 'lucide-react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities, useActiveProjectConnections } from '@/store/mindStore';
 import { NODE_TYPE_CONFIG } from '@/lib/constants';
 
 export default function TopBar() {
@@ -14,8 +14,9 @@ export default function TopBar() {
   const toggleDeepWorkMode = useMindStore(s => s.toggleDeepWorkMode);
   const toggleSidebar = useMindStore(s => s.toggleSidebar);
   const addEntity = useMindStore(s => s.addEntity);
-  const entities = useMindStore(s => s.entities);
-  const connections = useMindStore(s => s.connections);
+  const entities = useActiveProjectEntities();
+  const connections = useActiveProjectConnections();
+  const activeProjectId = useMindStore(s => s.activeProjectId);
 
   const sidebarW = ui.sidebarOpen ? 240 : 56;
 
@@ -69,7 +70,7 @@ export default function TopBar() {
            ui.activeView === 'timeline' ? 'Thought Timeline' :
            ui.activeView === 'patterns' ? 'Pattern Discovery' :
            ui.activeView === 'journal' ? 'Research Journal' :
-           ui.activeView === 'threads' ? 'Detective Threads' :
+           ui.activeView === 'projects' ? 'Research Projects' :
            'Unknown Zone'}
         </span>
         {ui.activeView === 'canvas' && (
@@ -118,7 +119,9 @@ export default function TopBar() {
         <button
           onClick={handleNewNode}
           className="btn-primary"
-          style={{ padding: '7px 14px', fontSize: 12 }}
+          style={{ padding: '7px 14px', fontSize: 12, opacity: activeProjectId ? 1 : 0.5, cursor: activeProjectId ? 'pointer' : 'not-allowed' }}
+          disabled={!activeProjectId}
+          title={activeProjectId ? "New Thought" : "Select a workspace first"}
         >
           <Plus size={14} />
           New Thought

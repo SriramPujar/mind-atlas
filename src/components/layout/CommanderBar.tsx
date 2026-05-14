@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import {
-  Network, Clock, BarChart2, BookOpen, HelpCircle, GitBranch,
+  Network, Clock, BarChart2, BookOpen, HelpCircle, FolderOpen,
   Plus, Search, Eye, Moon, Layers
 } from 'lucide-react';
 import { useMindStore } from '@/store/mindStore';
@@ -13,7 +13,7 @@ const NAV = [
   { view: 'timeline' as AppView, icon: Clock,      label: 'Timeline', key: '2' },
   { view: 'patterns' as AppView, icon: BarChart2,  label: 'Patterns', key: '3' },
   { view: 'journal' as AppView,  icon: BookOpen,   label: 'Journal',  key: '4' },
-  { view: 'threads' as AppView,  icon: GitBranch,  label: 'Threads',  key: '5' },
+  { view: 'projects' as AppView, icon: FolderOpen, label: 'Projects', key: '5' },
   { view: 'unknown' as AppView,  icon: HelpCircle, label: 'Unknown',  key: '6' },
 ];
 

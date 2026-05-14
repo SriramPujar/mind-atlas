@@ -1,12 +1,12 @@
 'use client';
 import React, { useMemo } from 'react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities } from '@/store/mindStore';
 import { NODE_TYPE_CONFIG, LAYER_COLORS, EMOTION_CONFIG } from '@/lib/constants';
 import { formatDate, formatRelativeTime } from '@/lib/utils';
 import { Clock, GitCommit } from 'lucide-react';
 
 export default function TimelineView() {
-  const entities = useMindStore(s => s.entities);
+  const entities = useActiveProjectEntities();
   const openDetailPanel = useMindStore(s => s.openDetailPanel);
 
   const sorted = useMemo(() =>

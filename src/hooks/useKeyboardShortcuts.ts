@@ -53,7 +53,7 @@ export function useKeyboardShortcuts(onNewEntity: () => void) {
           setView('journal');
           break;
         case '5':
-          setView('threads');
+          setView('projects');
           break;
         case '6':
           setView('unknown');

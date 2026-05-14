@@ -6,7 +6,7 @@ import {
   ReactFlowProvider,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities, useActiveProjectConnections } from '@/store/mindStore';
 import ThoughtNode from './ThoughtNode';
 import ThoughtEdge from './ThoughtEdge';
 
@@ -14,8 +14,8 @@ const nodeTypes = { thought: ThoughtNode };
 const edgeTypes = { thought: ThoughtEdge };
 
 function CanvasInner() {
-  const allEntities = useMindStore(s => s.entities);
-  const connections = useMindStore(s => s.connections);
+  const allEntities = useActiveProjectEntities();
+  const connections = useActiveProjectConnections();
   const addConnection = useMindStore(s => s.addConnection);
   const updateEntityPosition = useMindStore(s => s.updateEntityPosition);
   const openDetailPanel = useMindStore(s => s.openDetailPanel);
@@ -89,12 +89,24 @@ function CanvasInner() {
     [updateEntityPosition]
   );
 
+  const activeProjectId = useMindStore(s => s.activeProjectId);
+
   const onNodeDoubleClick = useCallback(
     (_: React.MouseEvent, node: Node) => {
       openDetailPanel(node.id);
     },
     [openDetailPanel]
   );
+
+  if (!activeProjectId) {
+    return (
+      <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16 }}>
+        <div style={{ fontSize: 48, color: 'var(--text-muted)', opacity: 0.5 }}>◈</div>
+        <div style={{ fontSize: 18, color: 'var(--text-secondary)', fontFamily: 'var(--font-display)' }}>No Workspace Selected</div>
+        <div style={{ fontSize: 13, color: 'var(--text-muted)' }}>Please select a project to enter its mind canvas.</div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative' }}>

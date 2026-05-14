@@ -1,13 +1,13 @@
 'use client';
 import React, { useState } from 'react';
 import { HelpCircle, Plus, Zap, GitBranch } from 'lucide-react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities, useActiveProjectConnections } from '@/store/mindStore';
 import { NODE_TYPE_CONFIG, RELATIONSHIP_CONFIG } from '@/lib/constants';
 import { formatRelativeTime } from '@/lib/utils';
 
 export default function UnknownZoneView() {
-  const entities = useMindStore(s => s.entities);
-  const connections = useMindStore(s => s.connections);
+  const entities = useActiveProjectEntities();
+  const connections = useActiveProjectConnections();
   const openDetailPanel = useMindStore(s => s.openDetailPanel);
 
   const unknowns = entities.filter(e => e.type === 'question' || e.type === 'contradiction');

@@ -1,12 +1,12 @@
 'use client';
 import React from 'react';
 import { GitBranch, ArrowRight } from 'lucide-react';
-import { useMindStore } from '@/store/mindStore';
+import { useMindStore, useActiveProjectEntities, useActiveProjectConnections } from '@/store/mindStore';
 import { NODE_TYPE_CONFIG, RELATIONSHIP_CONFIG, LAYER_COLORS } from '@/lib/constants';
 
 export default function ThreadsView() {
-  const entities = useMindStore(s => s.entities);
-  const connections = useMindStore(s => s.connections);
+  const entities = useActiveProjectEntities();
+  const connections = useActiveProjectConnections();
   const openDetailPanel = useMindStore(s => s.openDetailPanel);
 
   const threads = Object.entries(
